@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CleanCut — Client-Side Background Remover</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-glow" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">✂️</div>
+                <div>
+                    <div class="brand-title">CleanCut BG Remover</div>
+                    <div class="brand-sub">100% Client-Side • Zero Upload • PNG Export</div>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a href="../shreyash_app/index.html" class="btn btn-ghost btn-sm">← App Hub</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <h1>Remove Image Backgrounds in Your Browser</h1>
+            <p>Upload any photo, logo, or signature. Auto-remove solid/studio backgrounds or use AI portrait segmentation, fine-tune with edge feathering and erase/restore brushes, and download a crisp PNG.</p>
+        </header>
+
+        <!-- UPLOAD CARD -->
+        <section id="uploadCard" class="card">
+            <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Upload image">
+                <input type="file" id="imageInput" accept="image/*" hidden>
+                <div class="drop-icon">🖼️</div>
+                <h2>Drop an image here</h2>
+                <p class="muted">Supports PNG, JPG, WebP — processed 100% locally in your browser.</p>
+                <button type="button" id="browseBtn" class="btn btn-primary">Choose Image</button>
+            </div>
+        </section>
+
+        <!-- EDITOR WORKSPACE -->
+        <section id="editorSection" class="workspace hidden">
+            <div class="editor-grid">
+                <!-- Canvas Preview -->
+                <div class="card canvas-card">
+                    <div class="canvas-topbar">
+                        <div class="canvas-tabs">
+                            <span class="pill pill-accent" id="imgDimsPill">0 × 0</span>
+                            <span class="pill pill-muted" id="modeStatusPill">Auto Edge Flood</span>
+                        </div>
+                        <div class="canvas-actions">
+                            <button type="button" id="newImageBtn" class="btn btn-ghost btn-sm">New Image</button>
+                            <button type="button" id="resetBtn" class="btn btn-ghost btn-sm">Reset</button>
+                        </div>
+                    </div>
+
+                    <div id="canvasStage" class="canvas-stage bg-checker">
+                        <canvas id="previewCanvas"></canvas>
+                    </div>
+                    <div class="canvas-hint muted" id="toolHint">
+                        Tip: Click anywhere on the image with the Eyedropper tool to target a specific background color, or switch to Erase/Restore brush.
+                    </div>
+                </div>
+
+                <!-- Right Controls -->
+                <div class="card tools-card">
+                    <h3>Removal Mode</h3>
+                    <div class="mode-buttons">
+                        <button type="button" id="autoFloodBtn" class="btn btn-primary btn-sm">✨ Smart Auto-Remove</button>
+                        <button type="button" id="aiPortraitBtn" class="btn btn-secondary btn-sm">🤖 AI Subject Cutout</button>
+                    </div>
+                    <div id="aiNotice" class="alert alert-info hidden"></div>
+
+                    <div class="control-group">
+                        <label class="toggle-row">
+                            <input type="checkbox" id="globalColorCheck">
+                            <span>Remove matching color everywhere (best for logos/text)</span>
+                        </label>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="slider-head">
+                            <label for="toleranceSlider">Color Tolerance</label>
+                            <span class="mono" id="toleranceVal">32</span>
+                        </div>
+                        <input type="range" id="toleranceSlider" min="4" max="130" value="32">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="slider-head">
+                            <label for="featherSlider">Edge Smoothness</label>
+                            <span class="mono" id="featherVal">14</span>
+                        </div>
+                        <input type="range" id="featherSlider" min="0" max="45" value="14">
+                    </div>
+
+                    <hr class="divider">
+
+                    <h3>Touch-Up Tool</h3>
+                    <div class="tool-selector">
+                        <button type="button" class="tool-btn active" data-tool="eyedropper">🎯 Eyedropper</button>
+                        <button type="button" class="tool-btn" data-tool="erase">🧹 Erase</button>
+                        <button type="button" class="tool-btn" data-tool="restore">🖌️ Restore</button>
+                    </div>
+
+                    <div class="control-group" id="brushSizeGroup">
+                        <div class="slider-head">
+                            <label for="brushSizeSlider">Brush Size</label>
+                            <span class="mono" id="brushSizeVal">22 px</span>
+                        </div>
+                        <input type="range" id="brushSizeSlider" min="4" max="80" value="22">
+                    </div>
+
+                    <hr class="divider">
+
+                    <h3>Background Preview &amp; Export</h3>
+                    <div class="bg-swatches">
+                        <button type="button" class="swatch swatch-checker active" data-bg="transparent" title="Transparent"></button>
+                        <button type="button" class="swatch" style="background:#ffffff" data-bg="#ffffff" title="White"></button>
+                        <button type="button" class="swatch" style="background:#0f172a" data-bg="#0f172a" title="Dark Slate"></button>
+                        <button type="button" class="swatch" style="background:#10b981" data-bg="#10b981" title="Emerald"></button>
+                        <input type="color" id="customBgColor" value="#3b82f6" title="Custom Background Color">
+                    </div>
+
+                    <div class="export-stack">
+                        <button type="button" id="downloadPngBtn" class="btn btn-primary btn-block">⬇ Download Transparent PNG</button>
+                        <button type="button" id="downloadBgBtn" class="btn btn-ghost btn-block">⬇ Download With Selected BG</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

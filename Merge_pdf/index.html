@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MergePDF — Client-Side PDF Merger &amp; Page Extractor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-glow" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">PDF</div>
+                <div>
+                    <div class="brand-title">MergePDF Studio</div>
+                    <div class="brand-sub">100% Client-Side • Zero Upload • Works Offline</div>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <a href="../shreyash_app/index.html" class="btn btn-ghost btn-sm">← App Hub</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <h1>Merge, Reorder &amp; Extract PDF Pages</h1>
+            <p>Combine multiple PDF files in any order, select specific page ranges (e.g. <code>1-3, 5</code>), rotate pages, and download one merged PDF—processed entirely in your browser.</p>
+        </header>
+
+        <!-- DROPZONE -->
+        <section class="card">
+            <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Add PDF files">
+                <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple hidden>
+                <div class="drop-icon">📄</div>
+                <h2>Drop PDF files here</h2>
+                <p class="muted">Select 2 or more PDFs (or even 1 PDF to extract/rotate specific pages).</p>
+                <button type="button" id="browseBtn" class="btn btn-primary">Choose PDF Files</button>
+            </div>
+            <div id="errorBox" class="alert alert-error hidden" role="alert"></div>
+        </section>
+
+        <!-- QUEUE & MERGE CONTROLS -->
+        <section id="workspace" class="workspace hidden">
+            <div class="card toolbar-card">
+                <div class="toolbar-stats">
+                    <span class="pill pill-accent" id="filesCountPill">0 files</span>
+                    <span class="pill pill-success" id="pagesCountPill">0 output pages</span>
+                </div>
+                <div class="toolbar-right">
+                    <div class="filename-wrap">
+                        <label for="outputName" class="muted">Output Name</label>
+                        <input type="text" id="outputName" value="merged-document.pdf">
+                    </div>
+                    <button type="button" id="addMoreBtn" class="btn btn-ghost btn-sm">+ Add More PDFs</button>
+                    <button type="button" id="clearAllBtn" class="btn btn-danger-ghost btn-sm">Clear All</button>
+                    <button type="button" id="mergeBtn" class="btn btn-primary">Merge &amp; Download PDF</button>
+                </div>
+            </div>
+
+            <div id="pdfList" class="pdf-list"></div>
+
+            <div id="mergeStatus" class="alert alert-info hidden"></div>
+        </section>
+    </main>
+
+    <script src="vendor/pdf.min.js"></script>
+    <script src="vendor/pdf-lib.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

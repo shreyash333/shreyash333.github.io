@@ -24,6 +24,26 @@
             desc: 'Stream & download HLS (.m3u8) and direct video/audio links, extract local WAV audio in-browser, or copy yt-dlp commands.'
         },
         {
+            folder: 'Merge_pdf',
+            title: 'MergePDF Studio',
+            icon: '📄',
+            category: 'utilities',
+            categoryLabel: 'Utility',
+            tagClass: 'tag-emerald',
+            accent: '#f97316',
+            desc: 'Merge multiple PDFs offline in your browser, reorder files, rotate pages, and extract custom page ranges.'
+        },
+        {
+            folder: 'Remove_bg',
+            title: 'CleanCut — BG Remover',
+            icon: '✂️',
+            category: 'utilities',
+            categoryLabel: 'Utility',
+            tagClass: 'tag-emerald',
+            accent: '#ec4899',
+            desc: 'Remove image backgrounds in-browser with Smart Auto-Remove, Eyedropper, AI Subject Cutout, and Erase/Restore brushes.'
+        },
+        {
             folder: 'databrick_mock_test',
             title: 'Databricks Mock Test',
             icon: '📘',

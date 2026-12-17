@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MU Result Explorer — Mumbai University PDF Result Analyzer & Marksheet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-glow no-print" aria-hidden="true">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="topbar no-print">
+        <div class="topbar-inner">
+            <div class="brand" id="brandHome" role="button" tabindex="0">
+                <div class="brand-logo">MU</div>
+                <div class="brand-text">
+                    <span class="brand-title">MU Result Explorer</span>
+                    <span class="brand-sub">Gazette PDF Analyzer &amp; Marksheet</span>
+                </div>
+            </div>
+
+            <div class="topbar-actions" id="topbarActions">
+                <div class="dataset-switcher hidden" id="datasetSwitcherWrap">
+                    <label for="datasetSelect" class="sr-only">Active Result PDF</label>
+                    <select id="datasetSelect" class="select-compact" title="Switch cached PDF"></select>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="navUploadBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Upload PDF</span>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="navClearCacheBtn" title="Clear all cached PDFs">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    <span>Clear Cache</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- LANDING / UPLOAD VIEW -->
+    <main class="main-wrap no-print">
+        <section id="uploadView" class="upload-view">
+            <div class="hero-header">
+                <div class="hero-pill">100% Client-Side • Cached Locally • No Server Upload</div>
+                <h1>Turn Mumbai University Gazette PDFs into Clear, Searchable Results</h1>
+                <p>Upload any official MU Choice-Based Office Register PDF. Search instantly by Seat Number or Name, discover University &amp; Subject Toppers, inspect human-readable marks, and print a clean marksheet.</p>
+            </div>
+
+            <div class="upload-card">
+                <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Upload Mumbai University Result PDF">
+                    <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" multiple hidden>
+                    <div class="dropzone-icon">
+                        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                    </div>
+                    <h2>Drop your MU Result PDF here</h2>
+                    <p class="dropzone-sub">Supports multi-thousand-page Office Register PDFs (e.g. Sem VII, Sem VIII Choice-Based) — you can even drop multiple PDFs at once.</p>
+                    <button type="button" class="btn btn-primary" id="browsePdfBtn">Choose PDF File</button>
+                    <span class="dropzone-hint">Parsed in your browser and saved in IndexedDB cache for instant future visits.</span>
+                </div>
+
+                <!-- Parsing Progress Panel -->
+                <div id="parseProgressWrap" class="parse-progress hidden">
+                    <div class="progress-top">
+                        <div>
+                            <div class="progress-title" id="progressFileName">Parsing PDF...</div>
+                            <div class="progress-sub" id="progressSubtitle">Initializing PDF engine...</div>
+                        </div>
+                        <button type="button" class="btn btn-ghost btn-sm" id="cancelParseBtn">Cancel</button>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-meta">
+                        <span id="progressPages">Page 0 / 0</span>
+                        <span id="progressPercent">0%</span>
+                        <span id="progressStudents">0 students found</span>
+                    </div>
+                </div>
+
+                <div id="uploadError" class="alert alert-error hidden" role="alert"></div>
+            </div>
+
+            <!-- Cached PDFs List -->
+            <div id="cachedLibraryWrap" class="cached-library hidden">
+                <div class="section-head-row">
+                    <div>
+                        <h3>Saved in Browser Cache</h3>
+                        <p class="muted">Previously uploaded PDFs load instantaneously without re-parsing.</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm hidden" id="backToDashBtn">Back to Active Result →</button>
+                </div>
+                <div id="cachedList" class="cached-grid"></div>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🔍</div>
+                    <h4>Instant Name &amp; Seat Search</h4>
+                    <p>No more `Ctrl+F` freezing on 2,000+ page PDFs. Filter 5,000+ records in milliseconds by name, seat no, or college.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🏆</div>
+                    <h4>University &amp; Subject Toppers</h4>
+                    <p>View overall SGPI/Marks/CGPI leaderboards and find the highest scorer in every core &amp; elective subject.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <h4>Clear Marks Breakdown</h4>
+                    <p>Decodes cryptic MU abbreviations (`Th`, `In`, `Tw`, `Or`, `@`, `#`, `E`, `P!`, `RLE`) into clean subject cards.</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🖨️</div>
+                    <h4>Print Official-Style Marksheet</h4>
+                    <p>Generate a clean A4-formatted provisional statement of marks ready to print or save as a personal PDF.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DASHBOARD VIEW (SHOWN ONCE A PDF IS LOADED FROM CACHE OR UPLOAD) -->
+        <section id="dashboardView" class="dashboard-view hidden">
+            <!-- Exam Banner -->
+            <header class="exam-banner">
+                <div class="exam-banner-info">
+                    <div class="exam-badges">
+                        <span class="badge badge-accent" id="examSemBadge">SEM</span>
+                        <span class="badge badge-muted" id="examFileBadge">file.pdf</span>
+                        <span class="badge badge-success" id="cacheStatusBadge">Cached Locally</span>
+                    </div>
+                    <h1 id="examTitleHeading">Mumbai University Result</h1>
+                    <p id="examSubHeading" class="exam-sub"></p>
+                </div>
+                <div class="exam-kpi-strip">
+                    <div class="kpi-box">
+                        <span class="kpi-label">Students</span>
+                        <span class="kpi-val" id="kpiTotal">0</span>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Passed</span>
+                        <span class="kpi-val text-success" id="kpiPassRate">0%</span>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Highest SGPI</span>
+                        <span class="kpi-val text-accent" id="kpiMaxSgpi">-</span>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Avg SGPI</span>
+                        <span class="kpi-val" id="kpiAvgSgpi">-</span>
+                    </div>
+                    <div class="kpi-box">
+                        <span class="kpi-label">Colleges</span>
+                        <span class="kpi-val" id="kpiColleges">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Navigation Tabs -->
+            <div class="tabs-bar" role="tablist">
+                <button type="button" class="tab-btn active" data-tab="searchTab" role="tab" aria-selected="true">
+                    <span>🔍</span> Search Results
+                </button>
+                <button type="button" class="tab-btn" data-tab="toppersTab" role="tab" aria-selected="false">
+                    <span>🏆</span> Topper List
+                </button>
+                <button type="button" class="tab-btn" data-tab="subjectToppersTab" role="tab" aria-selected="false">
+                    <span>📚</span> Subject Toppers
+                </button>
+                <button type="button" class="tab-btn" data-tab="analyticsTab" role="tab" aria-selected="false">
+                    <span>📊</span> Colleges &amp; Analytics
+                </button>
+            </div>
+
+            <!-- TAB 1: SEARCH RESULTS -->
+            <div id="searchTab" class="tab-panel active">
+                <div class="controls-card">
+                    <div class="search-box-wrap">
+                        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="searchInput" placeholder="Search by Seat / Roll Number (e.g. 7280001) or Student Name..." autocomplete="off">
+                        <button type="button" id="clearSearchBtn" class="clear-btn hidden" aria-label="Clear search">&times;</button>
+                    </div>
+                    <div class="filters-row">
+                        <div class="filter-field">
+                            <label for="searchCollegeFilter">College / Centre</label>
+                            <select id="searchCollegeFilter"></select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="searchStatusFilter">Result Status</label>
+                            <select id="searchStatusFilter">
+                                <option value="all">All Students</option>
+                                <option value="pass">Passed (P / P!)</option>
+                                <option value="fail">Failed / Backlog (F)</option>
+                                <option value="diploma">Diploma Students</option>
+                                <option value="remarks">With Remarks (RLE / RPV / ADC / RCC)</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="searchSort">Sort By</label>
+                            <select id="searchSort">
+                                <option value="seat_asc">Seat Number (Ascending)</option>
+                                <option value="sgpi_desc">SGPI (Highest First)</option>
+                                <option value="marks_desc">Total Marks (Highest First)</option>
+                                <option value="name_asc">Name (A → Z)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="results-meta-bar">
+                    <span id="searchCountText">Showing 0 students</span>
+                    <span class="muted">Click any student card to view full marks &amp; print marksheet</span>
+                </div>
+
+                <div id="searchResultsList" class="student-list"></div>
+
+                <div id="searchEmpty" class="empty-state hidden">
+                    <div class="empty-icon">🔎</div>
+                    <h3>No matching students found</h3>
+                    <p>Try searching with a partial name, a different 7-digit seat number, or resetting the college/status filters.</p>
+                </div>
+
+                <div id="loadMoreWrap" class="load-more-wrap hidden">
+                    <button type="button" class="btn btn-secondary" id="loadMoreBtn">Show More Results</button>
+                </div>
+            </div>
+
+            <!-- TAB 2: OVERALL TOPPERS -->
+            <div id="toppersTab" class="tab-panel hidden">
+                <div class="controls-card">
+                    <div class="filters-row">
+                        <div class="filter-field">
+                            <label for="topperCollegeFilter">Scope (College / University)</label>
+                            <select id="topperCollegeFilter"></select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="topperMetric">Rank By</label>
+                            <select id="topperMetric">
+                                <option value="sgpi">SGPI (Semester GPA)</option>
+                                <option value="marks">Semester Total Marks</option>
+                                <option value="cgpi" id="optRankCgpi">CGPI (Overall Degree)</option>
+                                <option value="grand" id="optRankGrand">Grand Aggregate Marks</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="topperLimit">Show Top</label>
+                            <select id="topperLimit">
+                                <option value="25">Top 25</option>
+                                <option value="50" selected>Top 50</option>
+                                <option value="100">Top 100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="topperPodium" class="podium-grid"></div>
+
+                <div class="table-card">
+                    <div class="table-header-bar">
+                        <h3 id="topperTableTitle">Topper Leaderboard</h3>
+                        <span class="muted">Click any row to open marksheet</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Seat No</th>
+                                    <th>Student Name</th>
+                                    <th>College</th>
+                                    <th>SGPI</th>
+                                    <th id="thTopperCgpi">CGPI</th>
+                                    <th>Sem Marks</th>
+                                    <th>%</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="toppersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: SUBJECT TOPPERS -->
+            <div id="subjectToppersTab" class="tab-panel hidden">
+                <div class="controls-card">
+                    <div class="filters-row">
+                        <div class="filter-field filter-wide">
+                            <label for="subjectSelect">Select Subject / Course</label>
+                            <select id="subjectSelect"></select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="subjectCollegeFilter">Scope (College / University)</label>
+                            <select id="subjectCollegeFilter"></select>
+                        </div>
+                    </div>
+                    <div id="subjectPills" class="subject-pills"></div>
+                </div>
+
+                <div id="subjectStatsStrip" class="subject-stats-grid"></div>
+
+                <div id="subjectTopSpotlight" class="spotlight-wrap"></div>
+
+                <div class="table-card">
+                    <div class="table-header-bar">
+                        <h3 id="subjectTableTitle">Subject Toppers</h3>
+                        <span class="muted">Ranked by total marks obtained in this subject</span>
+                    </div>
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Seat No</th>
+                                    <th>Student Name</th>
+                                    <th>College</th>
+                                    <th id="thSubC1">Comp 1</th>
+                                    <th id="thSubC2">Comp 2</th>
+                                    <th>Total</th>
+                                    <th>Grade</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjectToppersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: COLLEGES & ANALYTICS -->
+            <div id="analyticsTab" class="tab-panel hidden">
+                <div class="analytics-grid">
+                    <div class="table-card">
+                        <div class="table-header-bar">
+                            <h3>Result &amp; Grade Distribution</h3>
+                            <span class="muted">Across all subject entries</span>
+                        </div>
+                        <div id="gradeDistBars" class="grade-dist-wrap"></div>
+                    </div>
+
+                    <div class="table-card">
+                        <div class="table-header-bar">
+                            <h3>College-Wise Performance</h3>
+                            <span class="muted">Click a college to view its students</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>College / Centre</th>
+                                        <th>Students</th>
+                                        <th>Passed</th>
+                                        <th>Pass %</th>
+                                        <th>Max SGPI</th>
+                                        <th>Avg SGPI</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="collegesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- STUDENT MARKSHEET MODAL (SCREEN VIEW) -->
+    <dialog id="marksheetDialog" class="marksheet-dialog no-print">
+        <div class="dialog-shell">
+            <div class="dialog-topbar">
+                <div class="dialog-title-group">
+                    <span class="badge badge-accent" id="modalSeatBadge">Seat</span>
+                    <span class="badge" id="modalResultBadge">PASS</span>
+                    <span class="badge badge-muted hidden" id="modalGenderBadge">Female</span>
+                    <span class="badge badge-purple hidden" id="modalDiplomaBadge">Diploma Entry</span>
+                </div>
+                <div class="dialog-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="printMarksheetBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        <span>Print / Save Marksheet</span>
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="closeModalBtn" aria-label="Close marksheet">✕ Close</button>
+                </div>
+            </div>
+
+            <div class="dialog-body" id="modalBodyContent"></div>
+        </div>
+    </dialog>
+
+    <!-- DEDICATED PRINT-ONLY OFFICIAL A4 MARKSHEET -->
+    <section id="printMarksheet" class="print-only" aria-hidden="true"></section>
+
+    <script src="vendor/pdf.min.js"></script>
+    <script src="db.js"></script>
+    <script src="parser.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

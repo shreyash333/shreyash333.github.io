@@ -37,6 +37,7 @@
 
         dlVideoBtn: $('dlVideoBtn'),
         dlAudioBtn: $('dlAudioBtn'),
+        nativeSaveLink: $('nativeSaveLink'),
         dlProgressWrap: $('dlProgressWrap'),
         dlProgressLabel: $('dlProgressLabel'),
         cancelDlBtn: $('cancelDlBtn'),
@@ -51,6 +52,13 @@
         audioDropZone: $('audioDropZone'),
         localMediaInput: $('localMediaInput'),
         audioExtractStatus: $('audioExtractStatus'),
+
+        relayStatusPill: $('relayStatusPill'),
+        relayUrlInput: $('relayUrlInput'),
+        saveRelayBtn: $('saveRelayBtn'),
+        clearRelayBtn: $('clearRelayBtn'),
+        workerCodePre: $('workerCodePre'),
+        copyWorkerBtn: $('copyWorkerBtn'),
 
         historySection: $('historySection'),
         historyList: $('historyList'),
@@ -120,10 +128,16 @@
         els.dlNotice.classList.add('hidden');
     }
 
-    function attachHlsToPlayer(url) {
+    function attachHlsToPlayer(url, viaRelay = false) {
         els.videoPlayerWrap.classList.remove('hidden');
         if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-            const hls = new Hls({ enableWorker: true });
+            const hlsCfg = { enableWorker: true };
+            if (viaRelay && StreamEngine.getRelayUrl()) {
+                hlsCfg.xhrSetup = (xhr, reqUrl) => {
+                    xhr.open('GET', StreamEngine.buildFetchUrl(reqUrl, true), true);
+                };
+            }
+            const hls = new Hls(hlsCfg);
             hls.loadSource(url);
             hls.attachMedia(els.videoPlayer);
             state.hlsInstance = hls;
@@ -190,6 +204,8 @@
 
             els.workspaceSection.classList.remove('hidden');
             els.openNewTabLink.href = info.url;
+            els.nativeSaveLink.href = info.url;
+            els.nativeSaveLink.classList.add('hidden');
             els.hlsOptionsWrap.classList.add('hidden');
             els.cliPanel.classList.add('hidden');
 
@@ -203,7 +219,7 @@
             els.streamTypeBadge.textContent = kindLabels[info.kind] || 'MEDIA';
 
             if (info.corsAllowed) {
-                els.corsBadge.textContent = 'CORS Allowed (Full JS Download Ready)';
+                els.corsBadge.textContent = info.viaRelay ? 'Via Self-Hosted Relay (Download Ready)' : 'CORS Allowed (Full JS Download Ready)';
                 els.corsBadge.className = 'pill pill-success';
             } else {
                 els.corsBadge.textContent = 'CORS Restricted';
@@ -218,7 +234,7 @@
 
             // Configure player & download buttons per kind
             if (info.kind === 'hls') {
-                attachHlsToPlayer(info.url);
+                attachHlsToPlayer(info.url, info.viaRelay);
                 if (info.corsAllowed && info.hls) {
                     if (info.hls.type === 'master') {
                         els.hlsOptionsWrap.classList.remove('hidden');
@@ -261,7 +277,8 @@
                 } else {
                     els.dlVideoBtn.disabled = true;
                     els.dlAudioBtn.disabled = true;
-                    showNotice('Video can stream in the player, but direct JS download is blocked by remote CORS headers. Click "Open Raw URL ↗" or use yt-dlp below.');
+                    els.nativeSaveLink.classList.remove('hidden');
+                    showNotice('Video streams in the player, while JS chunked fetch is blocked by remote CORS. Use "Open / Save Directly via Browser", configure your own CORS Relay below, or use yt-dlp.');
                     renderCliPanel(info.url);
                 }
             } else if (info.kind === 'direct_audio') {
@@ -274,7 +291,8 @@
                     els.dlAudioBtn.innerHTML = '<span>🎵 Download Full Audio</span>';
                 } else {
                     els.dlAudioBtn.disabled = true;
-                    showNotice('Audio streams in the player, but remote CORS blocks direct JS fetch. Click "Open Raw URL ↗" to save via browser.');
+                    els.nativeSaveLink.classList.remove('hidden');
+                    showNotice('Audio streams in the player, while JS fetch is blocked by CORS. Click "Open / Save Directly via Browser" or configure a CORS Relay below.');
                     renderCliPanel(info.url);
                 }
             } else if (info.kind === 'platform') {
@@ -507,7 +525,60 @@
         });
     }
 
+    const WORKER_TEMPLATE = `export default {
+  async fetch(request) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+          'Access-Control-Allow-Headers': '*'
+        }
+      });
+    }
+    const target = new URL(request.url).searchParams.get('url');
+    if (!target || !/^https?:\\/\\//i.test(target)) {
+      return new Response('Missing valid url param', { status: 400 });
+    }
+    const upstream = await fetch(target, { method: request.method, redirect: 'follow' });
+    const headers = new Headers(upstream.headers);
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Access-Control-Expose-Headers', '*');
+    return new Response(upstream.body, { status: upstream.status, headers });
+  }
+};`;
+
+    function syncRelayUi() {
+        const current = StreamEngine.getRelayUrl();
+        els.relayUrlInput.value = current;
+        if (current) {
+            els.relayStatusPill.textContent = 'Relay Active';
+            els.relayStatusPill.className = 'pill pill-success';
+        } else {
+            els.relayStatusPill.textContent = 'Not Configured';
+            els.relayStatusPill.className = 'pill pill-muted';
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        els.workerCodePre.textContent = WORKER_TEMPLATE;
+        syncRelayUi();
+        els.saveRelayBtn.addEventListener('click', () => {
+            StreamEngine.setRelayUrl(els.relayUrlInput.value);
+            syncRelayUi();
+        });
+        els.clearRelayBtn.addEventListener('click', () => {
+            StreamEngine.setRelayUrl('');
+            syncRelayUi();
+        });
+        els.copyWorkerBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(WORKER_TEMPLATE);
+                els.copyWorkerBtn.textContent = 'Copied!';
+                setTimeout(() => { els.copyWorkerBtn.textContent = 'Copy Worker Code'; }, 1400);
+            } catch {}
+        });
+
         bindEvents();
         renderHistory();
     });

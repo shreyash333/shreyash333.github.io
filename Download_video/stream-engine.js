@@ -20,6 +20,48 @@ const StreamEngine = (() => {
         { name: 'Dailymotion', re: /dailymotion\.com|dai\.ly/i }
     ];
 
+    const STORAGE_RELAY_KEY = 'streamfetch_relay_url_v1';
+
+    function getRelayUrl() {
+        try {
+            return (localStorage.getItem(STORAGE_RELAY_KEY) || '').trim();
+        } catch {
+            return '';
+        }
+    }
+
+    function setRelayUrl(url) {
+        try {
+            const clean = (url || '').trim();
+            if (clean) localStorage.setItem(STORAGE_RELAY_KEY, clean);
+            else localStorage.removeItem(STORAGE_RELAY_KEY);
+        } catch {}
+    }
+
+    function buildFetchUrl(targetUrl, useRelay = false) {
+        if (!useRelay) return targetUrl;
+        const relay = getRelayUrl();
+        if (!relay) return targetUrl;
+        if (relay.includes('{url}')) {
+            return relay.replace('{url}', encodeURIComponent(targetUrl));
+        }
+        const sep = relay.includes('?') ? '&' : '?';
+        return `${relay}${sep}url=${encodeURIComponent(targetUrl)}`;
+    }
+
+    async function fetchWithOptionalRelay(targetUrl, opts = {}) {
+        try {
+            const res = await fetch(targetUrl, opts);
+            if (res.ok) return { res, viaRelay: false };
+            if (!getRelayUrl()) return { res, viaRelay: false };
+        } catch (err) {
+            if (!getRelayUrl()) throw err;
+        }
+        const relayTarget = buildFetchUrl(targetUrl, true);
+        const res = await fetch(relayTarget, opts);
+        return { res, viaRelay: true };
+    }
+
     function detectPlatform(url) {
         for (const p of PLATFORM_PATTERNS) {
             if (p.re.test(url)) return p.name;
@@ -188,6 +230,7 @@ const StreamEngine = (() => {
                 platform,
                 ytId,
                 corsAllowed: probe.corsAllowed,
+                viaRelay: probe.viaRelay,
                 contentType: probe.contentType,
                 contentLength: probe.contentLength,
                 fileName: guessFileName(url, kind === 'direct_audio' ? 'mp3' : 'mp4')
@@ -220,6 +263,7 @@ const StreamEngine = (() => {
                     platform: null,
                     ytId: null,
                     corsAllowed: true,
+                    viaRelay: probe.viaRelay,
                     contentType: probe.contentType,
                     contentLength: probe.contentLength,
                     fileName: guessFileName(url, 'mp4')
@@ -232,6 +276,7 @@ const StreamEngine = (() => {
                     platform: null,
                     ytId: null,
                     corsAllowed: true,
+                    viaRelay: probe.viaRelay,
                     contentType: probe.contentType,
                     contentLength: probe.contentLength,
                     fileName: guessFileName(url, 'mp3')
@@ -253,7 +298,7 @@ const StreamEngine = (() => {
 
     async function inspectHls(url, platform) {
         try {
-            const res = await fetch(url);
+            const { res, viaRelay } = await fetchWithOptionalRelay(url, { credentials: 'omit' });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const text = await res.text();
             const parsed = parseM3U8(text, url);
@@ -262,6 +307,7 @@ const StreamEngine = (() => {
                 kind: 'hls',
                 platform,
                 corsAllowed: true,
+                viaRelay,
                 hls: parsed,
                 fileName: guessFileName(url, parsed.ext || 'ts')
             };
@@ -271,6 +317,7 @@ const StreamEngine = (() => {
                 kind: 'hls',
                 platform,
                 corsAllowed: false,
+                viaRelay: false,
                 hlsError: err.message || 'CORS blocked reading playlist from browser',
                 fileName: guessFileName(url, 'ts')
             };
@@ -281,16 +328,17 @@ const StreamEngine = (() => {
         try {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), 6000);
-            const res = await fetch(url, { method: 'HEAD', signal: ctrl.signal });
+            const { res, viaRelay } = await fetchWithOptionalRelay(url, { method: 'HEAD', signal: ctrl.signal, credentials: 'omit' });
             clearTimeout(timer);
             const lenStr = res.headers.get('content-length');
             return {
                 corsAllowed: res.ok,
+                viaRelay,
                 contentType: res.headers.get('content-type') || '',
                 contentLength: lenStr ? parseInt(lenStr, 10) : null
             };
         } catch {
-            return { corsAllowed: false, contentType: '', contentLength: null };
+            return { corsAllowed: false, viaRelay: false, contentType: '', contentLength: null };
         }
     }
 
@@ -298,7 +346,7 @@ const StreamEngine = (() => {
      * Streams a direct CORS-enabled media URL via ReadableStream with live progress.
      */
     async function downloadDirectMedia(url, { onProgress, signal } = {}) {
-        const res = await fetch(url, { signal });
+        const { res } = await fetchWithOptionalRelay(url, { signal, credentials: 'omit' });
         if (!res.ok) {
             throw new Error(`Server returned HTTP ${res.status}`);
         }
@@ -341,7 +389,7 @@ const StreamEngine = (() => {
      * downloads all segments concurrently in batches, and merges into a Blob.
      */
     async function downloadHlsStream(playlistUrl, { isAudio = false, onProgress, signal } = {}) {
-        const res = await fetch(playlistUrl, { signal });
+        const { res } = await fetchWithOptionalRelay(playlistUrl, { signal, credentials: 'omit' });
         if (!res.ok) throw new Error(`Playlist fetch failed (HTTP ${res.status})`);
         const text = await res.text();
         let parsed = parseM3U8(text, playlistUrl);
@@ -368,7 +416,7 @@ const StreamEngine = (() => {
         const startTime = performance.now();
 
         if (parsed.initUrl) {
-            const initRes = await fetch(parsed.initUrl, { signal });
+            const { res: initRes } = await fetchWithOptionalRelay(parsed.initUrl, { signal, credentials: 'omit' });
             if (!initRes.ok) throw new Error(`Init segment failed (HTTP ${initRes.status})`);
             const initBuf = new Uint8Array(await initRes.arrayBuffer());
             buffers.push(initBuf);
@@ -387,7 +435,7 @@ const StreamEngine = (() => {
             const batch = parsed.segments.slice(i, i + CONCURRENCY);
             await Promise.all(
                 batch.map(async (seg, offset) => {
-                    const segRes = await fetch(seg.url, { signal });
+                    const { res: segRes } = await fetchWithOptionalRelay(seg.url, { signal, credentials: 'omit' });
                     if (!segRes.ok) throw new Error(`Segment ${i + offset + 1} failed (HTTP ${segRes.status})`);
                     const arr = new Uint8Array(await segRes.arrayBuffer());
                     segBuffers[i + offset] = arr;
@@ -509,6 +557,9 @@ const StreamEngine = (() => {
         downloadHlsStream,
         extractAudioToWav,
         buildCliCommands,
-        guessFileName
+        guessFileName,
+        getRelayUrl,
+        setRelayUrl,
+        buildFetchUrl
     };
 })();

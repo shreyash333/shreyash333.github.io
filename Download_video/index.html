@@ -127,6 +127,9 @@
                         <button type="button" id="dlAudioBtn" class="btn btn-secondary btn-block">
                             <span>🎵 Download Audio Only</span>
                         </button>
+                        <a id="nativeSaveLink" href="#" target="_blank" rel="noopener noreferrer" download class="btn btn-ghost btn-block hidden">
+                            <span>📥 Open / Save Directly via Browser ↗</span>
+                        </a>
                     </div>
 
                     <!-- Progress Bar -->
@@ -175,6 +178,34 @@
                 </div>
                 <span id="audioExtractStatus" class="muted"></span>
             </div>
+        </section>
+
+        <!-- OPTIONAL USER-OWNED CORS RELAY SETTINGS -->
+        <section class="card relay-card">
+            <details id="relayDetails">
+                <summary class="relay-summary">
+                    <span>⚡ Handling CORS-Restricted Streams (Optional Self-Hosted Relay)</span>
+                    <span id="relayStatusPill" class="pill pill-muted">Not Configured</span>
+                </summary>
+                <div class="relay-body">
+                    <p class="muted">
+                        Pure browser JavaScript cannot read cross-origin <code>.m3u8</code> playlists or stream chunks from servers that omit <code>Access-Control-Allow-Origin</code>.
+                        If you deploy your own free <strong>Cloudflare Worker</strong> (template below), paste its URL here and StreamFetch will route CORS-blocked public streams through your worker.
+                    </p>
+                    <div class="relay-form-row">
+                        <input type="url" id="relayUrlInput" placeholder="https://your-worker.your-subdomain.workers.dev/?url={url}">
+                        <button type="button" id="saveRelayBtn" class="btn btn-primary btn-sm">Save Relay</button>
+                        <button type="button" id="clearRelayBtn" class="btn btn-ghost btn-sm">Clear</button>
+                    </div>
+                    <div class="relay-worker-box">
+                        <div class="card-head" style="margin-bottom:0.45rem">
+                            <span class="muted"><strong>Optional Cloudflare Worker Template</strong> (Deploy free on Cloudflare Workers)</span>
+                            <button type="button" id="copyWorkerBtn" class="btn btn-ghost btn-sm">Copy Worker Code</button>
+                        </div>
+                        <pre id="workerCodePre" class="cli-code" style="white-space:pre;overflow-x:auto"></pre>
+                    </div>
+                </div>
+            </details>
         </section>
 
         <!-- RECENT HISTORY -->

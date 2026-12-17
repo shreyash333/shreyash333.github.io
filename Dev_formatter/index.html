@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevKit — JSON, SQL, CSV &amp; Diff Formatter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">{ }</div>
+                <div>
+                    <div class="brand-title">DevKit Formatter</div>
+                    <div class="brand-sub">JSON • SQL • CSV • Text Diff (100% Offline)</div>
+                </div>
+            </div>
+            <a href="../shreyash_app/index.html" class="btn btn-ghost btn-sm">← App Hub</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="tabs">
+            <button type="button" class="tab active" data-tab="jsonTab">JSON Formatter</button>
+            <button type="button" class="tab" data-tab="sqlTab">SQL Formatter</button>
+            <button type="button" class="tab" data-tab="csvTab">CSV → Table &amp; JSON</button>
+            <button type="button" class="tab" data-tab="diffTab">Text / JSON Diff</button>
+        </div>
+
+        <!-- JSON TAB -->
+        <section id="jsonTab" class="card panel">
+            <div class="toolbar">
+                <div class="row">
+                    <button type="button" id="jsonPrettyBtn" class="btn btn-primary btn-sm">Beautify (2 spaces)</button>
+                    <button type="button" id="jsonMinBtn" class="btn btn-ghost btn-sm">Minify</button>
+                    <button type="button" id="jsonCopyBtn" class="btn btn-ghost btn-sm">Copy Output</button>
+                </div>
+                <span id="jsonStatus" class="muted mono">Ready</span>
+            </div>
+            <div class="split">
+                <textarea id="jsonIn" class="code-area" rows="16" placeholder='{"hello":"world","items":[1,2,3]}'></textarea>
+                <textarea id="jsonOut" class="code-area" rows="16" readonly placeholder="Formatted output..."></textarea>
+            </div>
+        </section>
+
+        <!-- SQL TAB -->
+        <section id="sqlTab" class="card panel hidden">
+            <div class="toolbar">
+                <div class="row">
+                    <button type="button" id="sqlFormatBtn" class="btn btn-primary btn-sm">Format SQL</button>
+                    <button type="button" id="sqlCopyBtn" class="btn btn-ghost btn-sm">Copy SQL</button>
+                </div>
+            </div>
+            <div class="split">
+                <textarea id="sqlIn" class="code-area" rows="16" placeholder="select id, name, sgpi from students where sgpi >= 9.0 order by sgpi desc limit 10;"></textarea>
+                <textarea id="sqlOut" class="code-area" rows="16" readonly placeholder="Formatted SQL..."></textarea>
+            </div>
+        </section>
+
+        <!-- CSV TAB -->
+        <section id="csvTab" class="card panel hidden">
+            <div class="toolbar">
+                <div class="row">
+                    <button type="button" id="csvParseBtn" class="btn btn-primary btn-sm">Parse CSV</button>
+                    <button type="button" id="csvToJsonBtn" class="btn btn-ghost btn-sm">Copy as JSON</button>
+                </div>
+            </div>
+            <textarea id="csvIn" class="code-area" rows="7" placeholder="seat,name,sgpi&#10;7280001,Abdus,8.81&#10;7280002,Muskaan,9.54"></textarea>
+            <div class="table-wrap"><table id="csvTable"></table></div>
+        </section>
+
+        <!-- DIFF TAB -->
+        <section id="diffTab" class="card panel hidden">
+            <div class="toolbar">
+                <button type="button" id="runDiffBtn" class="btn btn-primary btn-sm">Compare Differences</button>
+            </div>
+            <div class="split">
+                <textarea id="diffA" class="code-area" rows="9" placeholder="Original text (Left)"></textarea>
+                <textarea id="diffB" class="code-area" rows="9" placeholder="Modified text (Right)"></textarea>
+            </div>
+            <div id="diffOut" class="diff-out mono"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

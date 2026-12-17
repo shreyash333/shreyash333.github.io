@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnapPDF — Images ↔ PDF Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">📑</div>
+                <div>
+                    <div class="brand-title">SnapPDF Converter</div>
+                    <div class="brand-sub">Images ↔ PDF • 100% Client-Side</div>
+                </div>
+            </div>
+            <a href="../shreyash_app/index.html" class="btn btn-ghost btn-sm">← App Hub</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <h1>Images to PDF &amp; PDF to Images</h1>
+            <p>Combine JPG/PNG/WebP photos into a clean PDF, or render every page of a PDF into downloadable PNG/JPG images.</p>
+        </header>
+
+        <div class="tabs">
+            <button type="button" class="tab active" data-mode="img2pdf">🖼️ Images → PDF</button>
+            <button type="button" class="tab" data-mode="pdf2img">📄 PDF → Images</button>
+        </div>
+
+        <!-- MODE 1: IMAGES -> PDF -->
+        <section id="img2pdfPanel" class="panel">
+            <div class="card">
+                <div id="imgDrop" class="dropzone" role="button" tabindex="0">
+                    <input type="file" id="imgFilesInput" accept="image/*" multiple hidden>
+                    <div style="font-size:2.2rem">🖼️</div>
+                    <h3>Drop images here to make a PDF</h3>
+                    <button type="button" id="imgBrowseBtn" class="btn btn-primary">Select Images</button>
+                </div>
+            </div>
+            <div id="imgWork" class="card hidden">
+                <div class="toolbar">
+                    <div class="row">
+                        <label class="muted">Page Size:
+                            <select id="pageSizeSelect">
+                                <option value="a4">A4 Portrait (Fit with Margin)</option>
+                                <option value="fit">Exact Image Dimensions</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <button type="button" id="clearImgsBtn" class="btn btn-ghost btn-sm">Clear</button>
+                        <button type="button" id="buildPdfBtn" class="btn btn-primary">Create &amp; Download PDF</button>
+                    </div>
+                </div>
+                <div id="imgThumbList" class="thumb-grid"></div>
+            </div>
+        </section>
+
+        <!-- MODE 2: PDF -> IMAGES -->
+        <section id="pdf2imgPanel" class="panel hidden">
+            <div class="card">
+                <div id="pdfDrop" class="dropzone" role="button" tabindex="0">
+                    <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" hidden>
+                    <div style="font-size:2.2rem">📄</div>
+                    <h3>Drop a PDF to export pages as PNG / JPG</h3>
+                    <button type="button" id="pdfBrowseBtn" class="btn btn-primary">Select PDF</button>
+                </div>
+                <div class="row" style="margin-top:0.85rem;justify-content:center">
+                    <label class="muted">Format:
+                        <select id="exportImgFmt">
+                            <option value="image/png">PNG (Sharp)</option>
+                            <option value="image/jpeg">JPG (Smaller)</option>
+                        </select>
+                    </label>
+                    <label class="muted">Scale:
+                        <select id="exportScale">
+                            <option value="1.5">1.5× (Fast)</option>
+                            <option value="2" selected>2× (HD)</option>
+                            <option value="3">3× (Ultra)</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            <div id="pdfPagesGrid" class="pages-grid"></div>
+        </section>
+    </main>
+
+    <script src="vendor/pdf-lib.min.js"></script>
+    <script src="vendor/pdf.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

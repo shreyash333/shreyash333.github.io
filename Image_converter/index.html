@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelLite — Image Compressor &amp; Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">🖼️</div>
+                <div>
+                    <div class="brand-title">PixelLite Studio</div>
+                    <div class="brand-sub">Client-Side Image Compressor &amp; Converter</div>
+                </div>
+            </div>
+            <a href="../shreyash_app/index.html" class="btn btn-ghost btn-sm">← App Hub</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <h1>Compress, Resize &amp; Convert Images</h1>
+            <p>Convert between <code>JPG</code>, <code>PNG</code>, and <code>WebP</code>, adjust quality and max width, and batch download—100% locally in your browser.</p>
+        </header>
+
+        <section class="card">
+            <div id="dropZone" class="dropzone" tabindex="0" role="button">
+                <input type="file" id="imgInput" accept="image/*" multiple hidden>
+                <div style="font-size:2.3rem">📸</div>
+                <h2>Drop images here</h2>
+                <p class="muted">Supports PNG, JPG, WebP, BMP, GIF — select one or many files.</p>
+                <button type="button" id="browseBtn" class="btn btn-primary">Choose Images</button>
+            </div>
+        </section>
+
+        <section id="controlsSection" class="card controls-grid hidden">
+            <div class="field">
+                <label for="formatSelect">Output Format</label>
+                <select id="formatSelect">
+                    <option value="image/webp">WebP (Smallest size)</option>
+                    <option value="image/jpeg">JPEG (.jpg)</option>
+                    <option value="image/png">PNG (Lossless)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="qualityRange">Quality: <span id="qualityVal" class="mono">82%</span></label>
+                <input type="range" id="qualityRange" min="10" max="100" value="82">
+            </div>
+            <div class="field">
+                <label for="maxWidthInput">Max Width (px, optional)</label>
+                <input type="number" id="maxWidthInput" placeholder="Original" min="16" max="10000">
+            </div>
+            <div class="field field-actions">
+                <button type="button" id="convertAllBtn" class="btn btn-primary">Convert All</button>
+                <button type="button" id="clearBtn" class="btn btn-ghost">Clear</button>
+            </div>
+        </section>
+
+        <section id="resultsList" class="results-grid"></section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

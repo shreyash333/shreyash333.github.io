@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocForge — ATS Resume &amp; Invoice Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="topbar no-print">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">📝</div>
+                <div>
+                    <div class="brand-title">DocForge A4 Builder</div>
+                    <div class="brand-sub">ATS Resume &amp; Invoice Generator (Print to PDF)</div>
+                </div>
+            </div>
+            <div class="row">
+                <button type="button" id="printDocBtn" class="btn btn-primary btn-sm">🖨️ Print / Save A4 PDF</button>
+                <a href="../shreyash_app/index.html" class="btn btn-ghost btn-sm">← App Hub</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="layout">
+        <aside class="editor-pane no-print">
+            <div class="tabs">
+                <button type="button" class="tab active" data-doc="resume">ATS Resume</button>
+                <button type="button" class="tab" data-doc="invoice">Invoice</button>
+            </div>
+
+            <!-- RESUME FORM -->
+            <div id="resumeForm" class="form-stack">
+                <label>Full Name<input type="text" id="rName" value="Shreyash"></label>
+                <label>Headline / Role<input type="text" id="rTitle" value="Software &amp; Data Engineer"></label>
+                <label>Contact Line<input type="text" id="rContact" value="Mumbai, India • email@example.com • github.com/shreyash333"></label>
+                <label>Summary<textarea id="rSummary" rows="3">Data and software engineer building reliable cloud pipelines, analytics systems, and clean web applications.</textarea></label>
+                <label>Skills (comma-separated)<input type="text" id="rSkills" value="Python, SQL, PySpark, BigQuery, Databricks, JavaScript, HTML/CSS"></label>
+                <label>Experience (Role | Company | Years | Details per line)<textarea id="rExp" rows="4">Software Engineer | Tech Corp | 2023–Present | Built ETL pipelines and automated reporting dashboards.
+Data Analyst Intern | Analytics Lab | 2022–2023 | Optimized SQL queries reducing runtime by 40%.</textarea></label>
+                <label>Projects (Title | Details per line)<textarea id="rProj" rows="3">MU Result Explorer | Client-side PDF Gazette analyzer with IndexedDB cache and printable marksheets.
+StreamFetch | Static HLS and direct media stream downloader with in-browser audio extraction.</textarea></label>
+                <label>Education<input type="text" id="rEdu" value="B.E. Computer Engineering — University of Mumbai"></label>
+            </div>
+
+            <!-- INVOICE FORM -->
+            <div id="invoiceForm" class="form-stack hidden">
+                <label>From (Business / Name)<input type="text" id="iFrom" value="Shreyash Studio"></label>
+                <label>Bill To (Client)<input type="text" id="iTo" value="Acme Technologies Pvt Ltd"></label>
+                <div class="row-2">
+                    <label>Invoice #<input type="text" id="iNum" value="INV-2026-001"></label>
+                    <label>Date<input type="text" id="iDate" value="2026-12-18"></label>
+                </div>
+                <div class="row-2">
+                    <label>Currency<select id="iCur"><option value="₹">INR (₹)</option><option value="$">USD ($)</option><option value="€">EUR (€)</option></select></label>
+                    <label>Tax %<input type="number" id="iTax" value="18" min="0" max="50"></label>
+                </div>
+                <label>Items (Description | Qty | Price per line)<textarea id="iItems" rows="4">Web Application Development | 1 | 25000
+UI/UX &amp; Performance Optimization | 2 | 5000</textarea></label>
+                <label>Notes<input type="text" id="iNotes" value="Thank you for your business. Payment due within 14 days."></label>
+            </div>
+        </aside>
+
+        <section class="preview-pane">
+            <div id="a4Sheet" class="a4-sheet"></div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Studio — Generator &amp; Image Scanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">📱</div>
+                <div>
+                    <div class="brand-title">QR Studio</div>
+                    <div class="brand-sub">Generate &amp; Scan QR Codes Offline</div>
+                </div>
+            </div>
+            <a href="../shreyash_app/index.html" class="btn btn-ghost btn-sm">← App Hub</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <h1>QR Code Generator &amp; Scanner</h1>
+            <p>Create custom colored QR codes for URLs, Wi-Fi networks, or UPI payments, or upload any QR image to decode it instantly.</p>
+        </header>
+
+        <div class="grid-two">
+            <section class="card">
+                <h2>Generate QR Code</h2>
+                <div class="field">
+                    <label for="qrType">QR Preset</label>
+                    <select id="qrType">
+                        <option value="text">URL / Plain Text</option>
+                        <option value="wifi">Wi-Fi Network</option>
+                        <option value="upi">UPI Payment Link</option>
+                    </select>
+                </div>
+
+                <div id="textInputs" class="field">
+                    <label for="qrText">URL or Text</label>
+                    <textarea id="qrText" rows="3" placeholder="https://shreyash333.github.io/shreyash_app/">https://shreyash333.github.io/shreyash_app/</textarea>
+                </div>
+
+                <div id="wifiInputs" class="hidden stack">
+                    <div class="field"><label>Wi-Fi Name (SSID)</label><input type="text" id="wifiSsid" placeholder="MyWiFi"></div>
+                    <div class="field"><label>Password</label><input type="text" id="wifiPass" placeholder="Password123"></div>
+                    <div class="field"><label>Security</label><select id="wifiEnc"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">Open</option></select></div>
+                </div>
+
+                <div id="upiInputs" class="hidden stack">
+                    <div class="field"><label>UPI ID (VPA)</label><input type="text" id="upiId" placeholder="name@upi"></div>
+                    <div class="field"><label>Payee Name</label><input type="text" id="upiName" placeholder="Shreyash"></div>
+                    <div class="field"><label>Amount (Optional)</label><input type="number" id="upiAmt" placeholder="100"></div>
+                </div>
+
+                <div class="row-2">
+                    <div class="field"><label>Foreground</label><input type="color" id="qrFg" value="#0f172a"></div>
+                    <div class="field"><label>Background</label><input type="color" id="qrBg" value="#ffffff"></div>
+                </div>
+
+                <div class="qr-preview-box">
+                    <div id="qrCanvasWrap"></div>
+                </div>
+                <button type="button" id="downloadQrBtn" class="btn btn-primary btn-block">⬇ Download QR PNG</button>
+            </section>
+
+            <section class="card">
+                <h2>Scan QR From Image</h2>
+                <div id="scanDrop" class="dropzone" role="button" tabindex="0">
+                    <input type="file" id="scanInput" accept="image/*" hidden>
+                    <div style="font-size:2rem">🔍</div>
+                    <p class="muted">Drop or choose a QR image to decode</p>
+                    <button type="button" id="scanBrowseBtn" class="btn btn-primary btn-sm">Choose QR Image</button>
+                </div>
+                <div id="scanResultBox" class="scan-result hidden">
+                    <div class="muted" style="margin-bottom:0.35rem">Decoded Content:</div>
+                    <pre id="scanResultText" class="mono"></pre>
+                    <div class="row" style="margin-top:0.65rem">
+                        <button type="button" id="copyScanBtn" class="btn btn-ghost btn-sm">Copy</button>
+                        <a id="openScanLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm hidden">Open Link ↗</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="vendor/qrcode.min.js"></script>
+    <script src="vendor/jsQR.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

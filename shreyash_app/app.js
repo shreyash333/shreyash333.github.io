@@ -44,6 +44,56 @@
             desc: 'Remove image backgrounds in-browser with Smart Auto-Remove, Eyedropper, AI Subject Cutout, and Erase/Restore brushes.'
         },
         {
+            folder: 'Image_converter',
+            title: 'PixelLite — Image Converter',
+            icon: '🖼️',
+            category: 'utilities',
+            categoryLabel: 'Utility',
+            tagClass: 'tag-emerald',
+            accent: '#14b8a6',
+            desc: 'Compress, resize, and batch convert images between JPG, PNG, and WebP offline in your browser.'
+        },
+        {
+            folder: 'Pdf_image',
+            title: 'SnapPDF — Images ↔ PDF',
+            icon: '📑',
+            category: 'utilities',
+            categoryLabel: 'Utility',
+            tagClass: 'tag-emerald',
+            accent: '#6366f1',
+            desc: 'Combine images into an A4/custom PDF or export every page of any PDF as HD PNG/JPG images.'
+        },
+        {
+            folder: 'Qr_studio',
+            title: 'QR Studio — Gen & Scan',
+            icon: '📱',
+            category: 'utilities',
+            categoryLabel: 'Utility',
+            tagClass: 'tag-emerald',
+            accent: '#0ea5e9',
+            desc: 'Generate custom QR codes for URLs, Wi-Fi, or UPI, and decode QR images offline.'
+        },
+        {
+            folder: 'Dev_formatter',
+            title: 'DevKit — JSON / SQL / Diff',
+            icon: '🧰',
+            category: 'utilities',
+            categoryLabel: 'Dev Tool',
+            tagClass: 'tag-sky',
+            accent: '#10b981',
+            desc: 'Format JSON and SQL, parse CSV into tables/JSON, and compare text diffs client-side.'
+        },
+        {
+            folder: 'Doc_builder',
+            title: 'DocForge — Resume & Invoice',
+            icon: '📝',
+            category: 'utilities',
+            categoryLabel: 'Utility',
+            tagClass: 'tag-emerald',
+            accent: '#3b82f6',
+            desc: 'Create ATS-friendly resumes and itemized invoices with live A4 preview and Print-to-PDF export.'
+        },
+        {
             folder: 'databrick_mock_test',
             title: 'Databricks Mock Test',
             icon: '📘',

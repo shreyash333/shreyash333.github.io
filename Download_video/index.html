@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFetch — Static Video &amp; Audio Stream Downloader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-glow" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">▶</div>
+                <div>
+                    <div class="brand-title">StreamFetch</div>
+                    <div class="brand-sub">100% Static Client-Side Stream &amp; Media Downloader</div>
+                </div>
+            </div>
+            <div class="topbar-badges">
+                <span class="pill pill-accent">No Backend Server</span>
+                <span class="pill pill-success">Video &amp; Audio</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <h1>Stream &amp; Download Video or Audio</h1>
+            <p>Paste any direct media link (<code>.mp4</code>, <code>.webm</code>, <code>.mp3</code>, <code>.m4a</code>), HLS stream (<code>.m3u8</code>), or website video URL. Stream live in-browser, download full video or audio-only tracks, or grab one-click CLI commands when a platform enforces browser CORS.</p>
+        </header>
+
+        <!-- URL INPUT CARD -->
+        <section class="card url-card">
+            <form id="analyzeForm" class="url-form">
+                <div class="input-wrap">
+                    <input
+                        type="url"
+                        id="urlInput"
+                        placeholder="Paste video, audio, .m3u8 stream, or website URL (e.g. https://...)"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="button" id="pasteBtn" class="icon-btn" title="Paste from clipboard">Paste</button>
+                </div>
+                <button type="submit" id="analyzeBtn" class="btn btn-primary">
+                    <span>Load &amp; Stream</span>
+                </button>
+            </form>
+
+            <div class="samples-row">
+                <span class="muted">Try sample URLs:</span>
+                <button type="button" class="chip-btn" data-sample="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">HLS Stream (.m3u8)</button>
+                <button type="button" class="chip-btn" data-sample="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4">Direct Video (.mp4)</button>
+                <button type="button" class="chip-btn" data-sample="https://www.youtube.com/watch?v=dQw4w9WgXcQ">YouTube URL</button>
+            </div>
+
+            <div id="statusError" class="alert alert-error hidden" role="alert"></div>
+        </section>
+
+        <!-- ACTIVE STREAM / DOWNLOAD WORKSPACE -->
+        <section id="workspaceSection" class="workspace hidden">
+            <div class="grid-two">
+                <!-- Left: Live Player -->
+                <div class="card player-card">
+                    <div class="card-head">
+                        <div class="card-head-left">
+                            <span id="streamTypeBadge" class="pill pill-accent">STREAM</span>
+                            <span id="corsBadge" class="pill pill-muted">Checking...</span>
+                        </div>
+                        <a id="openNewTabLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Open Raw URL ↗</a>
+                    </div>
+
+                    <div id="videoPlayerWrap" class="player-box">
+                        <video id="videoPlayer" controls playsinline preload="metadata"></video>
+                    </div>
+
+                    <div id="audioPlayerWrap" class="audio-box hidden">
+                        <div class="audio-art">🎵</div>
+                        <audio id="audioPlayer" controls preload="metadata"></audio>
+                    </div>
+
+                    <div id="embedPlayerWrap" class="embed-box hidden">
+                        <iframe id="embedFrame" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+                    </div>
+
+                    <div id="platformFallbackBox" class="platform-box hidden">
+                        <div class="platform-icon">🔒</div>
+                        <h3 id="platformFallbackTitle">Platform CORS Restriction</h3>
+                        <p id="platformFallbackDesc"></p>
+                    </div>
+                </div>
+
+                <!-- Right: Download Controls -->
+                <div class="card controls-card">
+                    <div class="card-head">
+                        <h3>Download Options</h3>
+                        <button type="button" id="copyUrlBtn" class="btn btn-ghost btn-sm">Copy URL</button>
+                    </div>
+
+                    <div id="streamDetails" class="details-box"></div>
+
+                    <!-- HLS Quality / Track Selectors -->
+                    <div id="hlsOptionsWrap" class="hls-options hidden">
+                        <div class="field-group" id="hlsVariantGroup">
+                            <label for="hlsVariantSelect">Video Quality / Resolution</label>
+                            <select id="hlsVariantSelect"></select>
+                        </div>
+                        <div class="field-group hidden" id="hlsAudioGroup">
+                            <label for="hlsAudioSelect">Separate Audio Track</label>
+                            <select id="hlsAudioSelect"></select>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div id="downloadActions" class="action-stack">
+                        <button type="button" id="dlVideoBtn" class="btn btn-primary btn-block">
+                            <span>⬇ Download Full Video</span>
+                        </button>
+                        <button type="button" id="dlAudioBtn" class="btn btn-secondary btn-block">
+                            <span>🎵 Download Audio Only</span>
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div id="dlProgressWrap" class="progress-wrap hidden">
+                        <div class="progress-head">
+                            <span id="dlProgressLabel">Downloading...</span>
+                            <button type="button" id="cancelDlBtn" class="btn btn-ghost btn-sm">Cancel</button>
+                        </div>
+                        <div class="progress-track">
+                            <div id="dlProgressBar" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-meta">
+                            <span id="dlProgressDetail">0 MB</span>
+                            <span id="dlProgressSpeed">—</span>
+                        </div>
+                    </div>
+
+                    <div id="dlNotice" class="alert alert-info hidden"></div>
+                </div>
+            </div>
+
+            <!-- CLI / yt-dlp Panel (for YouTube & CORS-restricted sites) -->
+            <div id="cliPanel" class="card cli-card hidden">
+                <div class="card-head">
+                    <div>
+                        <h3>Platform / CORS-Blocked Fallback Commands (<code>yt-dlp</code>)</h3>
+                        <p class="muted">Websites like YouTube, Instagram, and TikTok block static browser JavaScript via CORS. Run these 1-line commands locally to download full video or audio.</p>
+                    </div>
+                </div>
+                <div id="cliList" class="cli-grid"></div>
+            </div>
+        </section>
+
+        <!-- IN-BROWSER LOCAL VIDEO -> AUDIO EXTRACTOR -->
+        <section class="card extractor-card">
+            <div class="card-head">
+                <div>
+                    <h3>In-Browser Video → Audio Extractor</h3>
+                    <p class="muted">Drop any local video or audio file (or one you just downloaded) to extract a clean <strong>.WAV audio track</strong> 100% locally in JavaScript.</p>
+                </div>
+            </div>
+            <div id="audioDropZone" class="dropzone-mini" tabindex="0" role="button">
+                <input type="file" id="localMediaInput" accept="video/*,audio/*" hidden>
+                <div>
+                    <strong>Drop a local video/audio file here</strong> or <span class="link-accent">browse from device</span>
+                </div>
+                <span id="audioExtractStatus" class="muted"></span>
+            </div>
+        </section>
+
+        <!-- RECENT HISTORY -->
+        <section id="historySection" class="card history-card hidden">
+            <div class="card-head">
+                <h3>Recent Streams (Cached Locally)</h3>
+                <button type="button" id="clearHistoryBtn" class="btn btn-ghost btn-sm">Clear History</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+        </section>
+    </main>
+
+    <script src="vendor/hls.min.js"></script>
+    <script src="stream-engine.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
